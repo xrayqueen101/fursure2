@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FurSure Scheduling & Reminder System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #b91c1c;
+      --success: #059669;
+      --warning: #d97706;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #facc15, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111827;
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .brand-text-title {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-text-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links button {
+      border: none;
+      background: transparent;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-links button.active,
+    .nav-links button:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.4rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+    }
+
+    .card h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      font-size: 1rem;
+    }
+
+    .card p.sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    form {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.15rem;
+      display: block;
+    }
+
+    input[type="text"],
+    input[type="datetime-local"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #f9fafb;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.3rem;
+      align-self: flex-start;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+    }
+
+    button.primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    button.primary:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge.upcoming {
+      background: #ecfdf3;
+      color: var(--success);
+      border-color: #bbf7d0;
+    }
+
+    .badge.sent {
+      background: #eff6ff;
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .badge.missed {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .appointments-list,
+    .pets-list,
+    .reminders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .appt-card,
+    .pet-card,
+    .reminder-card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      background: #fff;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+      .appt-card,
+      .pet-card,
+      .reminder-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .appt-main,
+    .pet-main,
+    .rem-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .appt-meta,
+    .pet-meta,
+    .rem-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .label-muted {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .pill {
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 0.75rem;
+    }
+
+    .empty-state {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      padding: 0.6rem 0.7rem;
+      background: #f9fafb;
+      margin-top: 0.5rem;
+    }
+
+    .section-helper {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .tagline {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="brand-logo">FS</div>
+      <div>
+        <div class="brand-text-title">FurSure Scheduling</div>
+        <div class="brand-text-sub">Appointments & Automated Reminders</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <button class="active" data-section="dashboard">Dashboard</button>
+      <button data-section="schedule">Schedule</button>
+      <button data-section="pets">Pets</button>
+      <button data-section="reminders">Reminders</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- DASHBOARD SECTION -->
+  <section id="dashboard-section" class="layout">
+    <div class="card">
+      <h2>
+        Today at a Glance
+        <span class="chip" id="today-date-label"></span>
+      </h2>
+      <p class="sub tagline">Quick view of upcoming visits so the clinic can stay ahead of the day.</p>
+      <div class="appointments-list" id="today-appointments">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+    <div class="card">
+      <h3>Key Metrics</h3>
+      <p class="section-helper">Simple, high-level counts you can mention in your capstone report.</p>
+      <ul style="list-style: none; padding-left: 0; margin-top: 0.5rem; font-size: 0.9rem;">
+        <li><strong id="metric-total-appts">0</strong> total appointments scheduled</li>
+        <li><strong id="metric-upcoming-appts">0</strong> upcoming within the next 24 hours</li>
+        <li><strong id="metric-reminders-sent">0</strong> reminders already sent today</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SCHEDULE SECTION -->
+  <section id="schedule-section" class="layout" style="display:none;">
+    <div class="card">
+      <h2>Schedule Appointment</h2>
+      <p class="section-helper">
+        Staff can schedule a new visit by selecting the pet, veterinarian, date, and time.
+      </p>
+      <form id="appointment-form">
+        <div>
+          <label for="pet-select">Pet</label>
+          <select id="pet-select" required></select>
+        </div>
+        <div>
+          <label for="vet-select">Veterinarian</label>
+          <select id="vet-select" required></select>
+        </div>
+        <div>
+          <label for="date-input">Date</label>
+          <input type="date" id="date-input" required />
+        </div>
+        <div>
+          <label for="time-input">Time</label>
+          <input type="time" id="time-input" required />
+        </div>
+        <div>
+          <label for="reason-input">Visit Reason</label>
+          <textarea id="reason-input" placeholder="Annual exam, vaccinations, follow-up, etc."></textarea>
+        </div>
+        <button type="submit" class="primary">Schedule Appointment</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>All Scheduled Appointments</h3>
+      <p class="section-helper">Use this list as a visual for your test & evaluation screenshots.</p>
+      <div id="appointments-list" class="appointments-list"></div>
+    </div>
+  </section>
+
+  <!-- PETS SECTION -->
+  <section id="pets-section" class="layout" style="display:none;">
+    <div class="card">
+      <h2>Pets & Owners</h2>
+      <p class="section-helper">
+        A simple view of registered pets and their owners. This matches the Pet and PetOwner entities in your ERD.
+      </p>
+      <div id="pets-list" class="pets-list"></div>
+    </div>
+
+    <div class="card">
+      <h3>Add Mock Pet (Prototype Only)</h3>
+      <p class="section-helper">This does not persist to a database, but it helps demonstrate functionality.</p>
+      <form id="pet-form">
+        <div>
+          <label for="pet-name-input">Pet Name</label>
+          <input id="pet-name-input" type="text" placeholder="Bella" required />
+        </div>
+        <div>
+          <label for="owner-name-input">Owner Name</label>
+          <input id="owner-name-input" type="text" placeholder="Amanda Walton" required />
+        </div>
+        <div>
+          <label for="species-input">Species / Breed</label>
+          <input id="species-input" type="text" placeholder="Canine - Labrador" />
+        </div>
+        <button class="primary" type="submit">Add Pet</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- REMINDERS SECTION -->
+  <section id="reminders-section" class="layout" style="display:none;">
+    <div class="card">
+      <h2>Reminder Queue</h2>
+      <p class="section-helper">
+        This simulates the automated reminder engine: upcoming reminders and their status.
+      </p>
+      <div id="reminders-list" class="reminders-list"></div>
+    </div>
+    <div class="card">
+      <h3>How Reminders Work (for your write-up)</h3>
+      <ul style="font-size:0.9rem; padding-left: 1.2rem;">
+        <li>When an appointment is scheduled, a 24-hour and 2-hour reminder are created.</li>
+        <li>The prototype marks reminders as “Sent” when you click the “Simulate Send” button.</li>
+        <li>In a production system, this would be handled by a scheduled background job and SMS/email API.</li>
+      </ul>
+      <button class="primary" id="simulate-reminders">Simulate Send Due Reminders</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  // -------- Mock Data --------
+  const vets = [
+    { id: 1, name: "Dr. Smith", specialty: "General Practice" },
+    { id: 2, name: "Dr. Lopez", specialty: "Surgery" },
+    { id: 3, name: "Dr. Kim", specialty: "Dentistry" }
+  ];
+
+  let pets = [
+    { id: 1, name: "Fluffy", owner: "Taylor Reed", species: "Canine - Terrier" },
+    { id: 2, name: "Milo", owner: "Jordan Lee", species: "Feline - Domestic Shorthair" }
+  ];
+
+  let appointments = [];
+  let reminders = [];
+
+  // -------- Helper Functions --------
+  function $(id) { return document.getElementById(id); }
+
+  function formatDateTime(d) {
+    return d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function computeReminderTimes(dateObj) {
+    const ms = dateObj.getTime();
+    return [
+      new Date(ms - 24 * 60 * 60 * 1000),
+      new Date(ms - 2 * 60 * 60 * 1000)
+    ];
+  }
+
+  function updateMetrics() {
+    $("metric-total-appts").textContent = appointments.length;
+    const now = new Date();
+    const next24 = new Date(now.getTime() + 24*60*60*1000);
+    const upcoming24 = appointments.filter(a => {
+      const d = new Date(a.dateTime);
+      return d >= now && d <= next24;
+    });
+    $("metric-upcoming-appts").textContent = upcoming24.length;
+
+    const today = new Date();
+    const todayStr = today.toDateString();
+    const sentToday = reminders.filter(r => r.status === "Sent" && new Date(r.sentAt).toDateString() === todayStr);
+    $("metric-reminders-sent").textContent = sentToday.length;
+  }
+
+  function renderTodayAppointments() {
+    const container = $("today-appointments");
+    container.innerHTML = "";
+    const today = new Date().toDateString();
+    const todays = appointments.filter(a => new Date(a.dateTime).toDateString() === today);
+
+    if (!todays.length) {
+      container.innerHTML = `<div class="empty-state">No appointments scheduled for today yet.</div>`;
+      return;
+    }
+
+    todays.forEach(appt => {
+      const vet = vets.find(v => v.id === appt.vetId);
+      const pet = pets.find(p => p.id === appt.petId);
+      const card = document.createElement("div");
+      card.className = "appt-card";
+      card.innerHTML = `
+        <div class="appt-main">
+          <strong>${pet?.name || "Pet"} – ${appt.reason || "General visit"}</strong>
+          <span class="label-muted">${formatDateTime(new Date(appt.dateTime))}</span>
+        </div>
+        <div class="appt-meta">
+          <span class="pill">Vet: ${vet?.name || "TBD"}</span>
+          <span class="label-muted">Owner: ${pet?.owner || "Unknown"}</span>
+          <span class="badge upcoming">Upcoming</span>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function renderAppointments() {
+    const container = $("appointments-list");
+    container.innerHTML = "";
+    if (!appointments.length) {
+      container.innerHTML = `<div class="empty-state">No appointments have been scheduled yet. Use the form on the left to add one.</div>`;
+      return;
+    }
+
+    appointments
+      .slice()
+      .sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime))
+      .forEach(appt => {
+        const vet = vets.find(v => v.id === appt.vetId);
+        const pet = pets.find(p => p.id === appt.petId);
+        const d = new Date(appt.dateTime);
+        const card = document.createElement("div");
+        card.className = "appt-card";
+        card.innerHTML = `
+          <div class="appt-main">
+            <strong>${pet?.name || "Pet"} – ${appt.reason || "General visit"}</strong>
+            <span class="label-muted">${formatDateTime(d)}</span>
+          </div>
+          <div class="appt-meta">
+            <span class="pill">Vet: ${vet?.name || "TBD"}</span>
+            <span class="label-muted">Owner: ${pet?.owner || "Unknown"}</span>
+            <span class="badge upcoming">Upcoming</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+  }
+
+  function renderPets() {
+    const container = $("pets-list");
+    container.innerHTML = "";
+    if (!pets.length) {
+      container.innerHTML = `<div class="empty-state">No pets have been added yet.</div>`;
+      return;
+    }
+    pets.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "pet-card";
+      card.innerHTML = `
+        <div class="pet-main">
+          <strong>${p.name}</strong>
+          <span class="label-muted">${p.species || "Species not specified"}</span>
+        </div>
+        <div class="pet-meta">
+          <span class="pill">Owner: ${p.owner}</span>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function renderReminders() {
+    const container = $("reminders-list");
+    container.innerHTML = "";
+    if (!reminders.length) {
+      container.innerHTML = `<div class="empty-state">No reminders queued yet. Schedule an appointment to generate reminders.</div>`;
+      return;
+    }
+
+    reminders
+      .slice()
+      .sort((a, b) => new Date(a.when) - new Date(b.when))
+      .forEach(r => {
+        const appt = appointments.find(a => a.id === r.apptId);
+        const pet = pets.find(p => p.id === appt?.petId);
+        const vet = vets.find(v => v.id === appt?.vetId);
+        const badgeClass =
+          r.status === "Sent" ? "sent" :
+          r.status === "Missed" ? "missed" :
+          "upcoming";
+
+        const card = document.createElement("div");
+        card.className = "reminder-card";
+        card.innerHTML = `
+          <div class="rem-main">
+            <strong>${pet?.name || "Pet"} – ${r.type} reminder</strong>
+            <span class="label-muted">Reminder time: ${formatDateTime(new Date(r.when))}</span>
+          </div>
+          <div class="rem-meta">
+            <span class="pill">Vet: ${vet?.name || "TBD"}</span>
+            <span class="badge ${badgeClass}">${r.status}</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+  }
+
+  function addAppointment(petId, vetId, dateStr, timeStr, reason) {
+    const dateTime = new Date(`${dateStr}T${timeStr}`);
+    const id = appointments.length + 1;
+    const appt = { id, petId, vetId, dateTime: dateTime.toISOString(), reason };
+    appointments.push(appt);
+
+    const [r24, r2] = computeReminderTimes(dateTime);
+    reminders.push(
+      { apptId: id, type: "24-hour", when: r24.toISOString(), status: "Queued" },
+      { apptId: id, type: "2-hour", when: r2.toISOString(), status: "Queued" }
+    );
+
+    renderAppointments();
+    renderTodayAppointments();
+    renderReminders();
+    updateMetrics();
+  }
+
+  function simulateSendDueReminders() {
+    const now = new Date();
+    reminders.forEach(r => {
+      const when = new Date(r.when);
+      if (when <= now && r.status === "Queued") {
+        r.status = "Sent";
+        r.sentAt = new Date().toISOString();
+      }
+    });
+    renderReminders();
+    updateMetrics();
+  }
+
+  // -------- Event Wiring --------
+  function initNav() {
+    const buttons = document.querySelectorAll(".nav-links button");
+    const sections = {
+      dashboard: $("dashboard-section"),
+      schedule: $("schedule-section"),
+      pets: $("pets-section"),
+      reminders: $("reminders-section")
+    };
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        buttons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.section;
+        Object.keys(sections).forEach(key => {
+          sections[key].style.display = key === target ? "grid" : "none";
+        });
+      });
+    });
+  }
+
+  function initFormHandlers() {
+    $("appointment-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const petId = Number($("pet-select").value);
+      const vetId = Number($("vet-select").value);
+      const date = $("date-input").value;
+      const time = $("time-input").value;
+      const reason = $("reason-input").value.trim();
+
+      if (!date || !time) {
+        alert("Please select both a date and time.");
+        return;
+      }
+      addAppointment(petId, vetId, date, time, reason);
+      e.target.reset();
+      alert("Appointment scheduled and reminders queued.");
+    });
+
+    $("pet-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = $("pet-name-input").value.trim();
+      const owner = $("owner-name-input").value.trim();
+      const species = $("species-input").value.trim();
+      const id = pets.length + 1;
+      pets.push({ id, name, owner, species });
+      renderPets();
+      populatePetSelect();
+      e.target.reset();
+    });
+
+    $("simulate-reminders").addEventListener("click", () => {
+      simulateSendDueReminders();
+      alert("Due reminders have been marked as Sent in this simulation.");
+    });
+  }
+
+  function populatePetSelect() {
+    const select = $("pet-select");
+    select.innerHTML = "";
+    pets.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = `${p.name} (${p.owner})`;
+      select.appendChild(opt);
+    });
+  }
+
+  function populateVetSelect() {
+    const select = $("vet-select");
+    select.innerHTML = "";
+    vets.forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v.id;
+      opt.textContent = `${v.name} – ${v.specialty}`;
+      select.appendChild(opt);
+    });
+  }
+
+  function initTodayLabel() {
+    const d = new Date();
+    $("today-date-label").textContent = d.toLocaleDateString([], { dateStyle: "medium" });
+  }
+
+  // -------- Init --------
+  window.addEventListener("DOMContentLoaded", () => {
+    initNav();
+    initFormHandlers();
+    populatePetSelect();
+    populateVetSelect();
+    renderPets();
+    renderAppointments();
+    renderReminders();
+    initTodayLabel();
+    updateMetrics();
+  });
+</script>
+</body>
+</html>
